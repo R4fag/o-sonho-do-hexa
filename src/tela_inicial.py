@@ -22,20 +22,6 @@ botao_jogar.center = (LARGURA // 2, 305)
 botao_sair = pygame.Rect(0, 0, 260, 60)
 botao_sair.center = (LARGURA // 2, 385)
 
-# jogador (parkour)
-jogador = pygame.Rect(100, 300, 40, 60)
-vx = 0
-vy = 0
-no_chao = False
-
-# constantes do parkour
-VELOCIDADE = 5
-GRAVIDADE = 0.6
-FORCA_PULO = -13
-CHAO_Y = 480
-
-tela_atual = "inicio"  # "inicio" ou "parkour"
-
 
 def misturar(cor, tom, t):
     # mistura a cor com um tom (t = 0 fica igual, t = 1 vira o tom)
@@ -493,54 +479,17 @@ while rodando:
         if evento.type == pygame.QUIT:
             rodando = False
 
-        if tela_atual == "inicio":
-            if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
-                if botao_jogar.collidepoint(evento.pos):
-                    tela_atual = "parkour"
-                if botao_sair.collidepoint(evento.pos):
-                    rodando = False
-            if evento.type == pygame.KEYDOWN and evento.key == pygame.K_RETURN:
-                tela_atual = "parkour"
+        if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+            if botao_jogar.collidepoint(evento.pos):
+                pass  # ação do botão Jogar
+            if botao_sair.collidepoint(evento.pos):
+                rodando = False
 
-        elif tela_atual == "parkour":
-            if evento.type == pygame.KEYDOWN:
-                if evento.key == pygame.K_SPACE and no_chao:
-                    vy = FORCA_PULO
-                if evento.key == pygame.K_ESCAPE:
-                    tela_atual = "inicio"
-
-    if tela_atual == "inicio":
-        tela.blit(fundo_inicio, (0, 0))
-        for imagem, retangulo in titulo_pecas:
-            tela.blit(imagem, retangulo)
-        desenhar_botao(botao_jogar, "Jogar", mouse_pos)
-        desenhar_botao(botao_sair, "Sair", mouse_pos)
-
-    elif tela_atual == "parkour":
-        # movimento horizontal
-        teclas = pygame.key.get_pressed()
-        vx = 0
-        if teclas[pygame.K_LEFT] or teclas[pygame.K_a]:
-            vx = -VELOCIDADE
-        if teclas[pygame.K_RIGHT] or teclas[pygame.K_d]:
-            vx = VELOCIDADE
-        jogador.x += vx
-
-        # gravidade
-        vy += GRAVIDADE
-        jogador.y += vy
-
-        # chão
-        no_chao = False
-        if jogador.bottom >= CHAO_Y:
-            jogador.bottom = CHAO_Y
-            vy = 0
-            no_chao = True
-
-        # desenho
-        tela.fill((30, 30, 40))
-        pygame.draw.rect(tela, (80, 160, 80), (0, CHAO_Y, LARGURA, ALTURA - CHAO_Y))
-        pygame.draw.rect(tela, (240, 200, 60), jogador)
+    tela.blit(fundo_inicio, (0, 0))
+    for imagem, retangulo in titulo_pecas:
+        tela.blit(imagem, retangulo)
+    desenhar_botao(botao_jogar, "Jogar", mouse_pos)
+    desenhar_botao(botao_sair, "Sair", mouse_pos)
 
     pygame.display.flip()
     relogio.tick(60)
