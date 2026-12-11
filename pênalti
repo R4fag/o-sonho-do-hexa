@@ -1,0 +1,91 @@
+import pygame
+import os
+from pygame.locals import *
+from sys import exit
+
+pygame.init()
+
+largura = 960
+altura = 540
+
+tela = pygame.display.set_mode((largura, altura))
+pygame.display.set_caption('O Sonho do Hexa')
+
+PASTA = os.path.dirname(os.path.abspath(__file__))   # pasta onde está o .py
+
+fundo_penalti = pygame.image.load(os.path.join(PASTA, 'estadio_inicial', 'cenario_penalti.png')).convert()
+gol_img = pygame.image.load(os.path.join(PASTA, 'estadio_inicial', 'gol.png')).convert_alpha()
+bola = pygame.image.load(os.path.join(PASTA, 'estadio_inicial', 'bola.png')).convert_alpha()
+bola = pygame.transform.scale(bola, (52*0.6, 52*0.6))
+
+MARCA_PENALTI = (465, 422)
+bola_rect = bola.get_rect(midbottom=MARCA_PENALTI)
+AREA_GOL = pygame.Rect(300, 112, 360, 143)   
+
+
+
+
+class Jogador_Chute(pygame.sprite.Sprite):
+    global chute_unico
+    chute_unico = True
+    def __init__(self):
+        pygame.sprite.Sprite.__init__(self)
+        self.sprites = []
+        self.sprites.append(pygame.image.load('sprites_chute/chute_0_parado.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_1_corrida_a.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_2_corrida_b.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_3_preparo.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_4_contato.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_5_finalizacao.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_6_comemorando.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_7_lamento_a.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_8_lamento_b.png'))
+        self.sprites.append(pygame.image.load('sprites_chute/chute_9_lamento_c.png'))
+        self.atual = 0
+        self.image = self.sprites[self.atual]
+        self.imagem = pygame.transform.scale(self.image, (160*0.8, 210*0.8))
+        self.rect = self.image.get_rect()
+        self.rect.topleft = 200, 300
+
+        self.animar = False
+
+    def chute(self):
+        self.animar = True
+    def update(self):
+        if self.animar:
+            self.atual = self.atual + 0.02
+            if self.atual >= len(self.sprites) - 4:
+                self.atual = 0
+                self.animar = False
+            self.image = pygame.transform.scale(self.image, (160*0.8, 210*0.8))
+            self.image = self.sprites[int(self.atual//1)]
+class Goleiro(pygame.sprite.Sprite):
+    def __init__(self):
+        pygame.sprite.Sprite.__init__(self)
+        self.sprites = []  
+                  
+
+todas_as_sprites = pygame.sprite.Group()
+jogador_chutando = Jogador_Chute()
+todas_as_sprites.add(jogador_chutando)
+
+relogio = pygame.time.Clock()
+    
+PRETO = (0, 0, 0)      
+while True:
+    relogio.tick(200)
+    tela.blit(fundo_penalti, (0, 0))     
+    tela.blit(gol_img, (0, 0))
+    tela.blit(bola, MARCA_PENALTI)
+    for event in pygame.event.get():
+        if event.type == QUIT:
+            pygame.quit()
+
+            exit()
+        if event.type == MOUSEBUTTONDOWN:
+            jogador_chutando.chute()
+    todas_as_sprites.draw(tela)
+    todas_as_sprites.update()
+    
+    pygame.display.flip()
+    
